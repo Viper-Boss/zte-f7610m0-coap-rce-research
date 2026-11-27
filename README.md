@@ -1,5 +1,7 @@
 # ZTE ZXHN F7610M0 (China Mobile) — Unauthenticated CoAP Command Injection to Root
 
+> **Language / 语言**: [English](README.md) | [简体中文](README_CN.md)
+
 **Authorized security research on the researcher's own device only.**
 No credentials, serial numbers, MAC addresses, public IPs, subscriber data, or
 ISP-specific account information are included in this repository. All such
@@ -307,7 +309,7 @@ scripts/fwscan.py            firmware signature / entropy / string scanner
 scripts/classscan.py         Java class constant-pool scanner
 evidence/                    redacted command-output snippets
 firmware/                    community firmware dumps + pre-extracted rootfs
-                             (Git LFS; see firmware/README.md — read-only
+                             (Git LFS; see firmware/README.md / README_CN.md — read-only
                              analysis only, do NOT flash)
 ```
 
