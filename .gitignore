@@ -1,0 +1,54 @@
+# 原始固件/大文件/敏感材料 —— 一律禁止入库
+# Firmware / large binaries / sensitive material — never commit
+
+# 固件与分区镜像
+*.bin
+*.img
+*.rom
+*.dump
+firmware/partitions/
+firmware/extracted/
+
+# 专有二进制与提取产物
+*.elf
+*.dtb
+*.o
+*.ko
+*.so
+*.a
+*.jar
+*.class
+*.ubifs
+*.squashfs
+*.ubi
+
+# 证书/密钥/凭据
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
+*password*
+*credentials*
+
+# 本地私有研究目录（未协调披露的漏洞利用材料、原始日志等）
+local_private/
+exploit*/
+poc*/
+*_redacted_local/
+audit_output/
+
+# 分析缓存与临时文件
+*.pyc
+__pycache__/
+.cache/
+tmp/
+memdump/
+*.log.orig
+
+# 大型原始报告数据（保留 md 文档，不留原始 dump 数据）
+*.tar
+*.gz
+*.zip
+*.7z
