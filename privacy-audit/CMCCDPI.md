@@ -39,23 +39,42 @@ infrastructure), not credentials.
 
 ## DNS monitoring subsystem
 
-**Static-confirmed** (`dpi/i/d.java`, `dpi/i/r.java`, `dpi/i/q.java`):
+**Static-confirmed** (`dpi/i/d.java`, `dpi/i/r.java`, `dpi/i/q.java`, `dpi/i/b.java`,
+`dpi/d/c/c.java`, `dpi/d/c/e.java`) — DNS processing is gated by **three independent
+layers**, so the capability must not be described as an always-on full capture:
 
-1. The bundle requests a **mirror rule** via the native traffic-mirror service:
-   `b.a(string, "53", "ALL", "UDP", string2, "127.0.0.1", 50000)` — i.e. mirror
-   **all UDP packets on port 53**, not traffic to one configured host.
-2. A DNS parser extracts from each packet: `isQuery`, message ID, **`qname`
-   (queried domain name)**, resolver IP.
-3. Results are kept in an in-memory map keyed by domain, **capped at 50 entries**
-   ("there is more than 50 domains, ignore this one").
-4. Per-domain metrics: query/response timestamps, `dnsResponseDelay`, `dnsParseModel: IPV4`
-   → `dnsWarningInfo` (threshold-driven alarm; `dnsWarningEnable`/`dnsWarningThreshold`
-   arrive from platform config, `dpi/d/c.java`).
+1. **Master switch** `r.b` (`setDnsMonitor`), default **false** in `r.java`.
+2. **Platform-pushed `serviceConfig[]`** (`dpi/d/c/e.java`): for each `serviceAddress`,
+   DNS monitoring is enabled only if that entry's `dnsInfoEnable == "TRUE"`. Entries
+   without any enabled flag are stored as `null`. `serviceNumber == 0` clears all state.
+3. **Time-bounded mirror task** (`MirrorConfig` in `dpi/d/c/c.java`, implemented in
+   `dpi/i/b.java`): a platform `taskID` requests a mirror rule scoped to a given
+   `domain` / `srcMac` / `destIP` / `destPort`, with `maxTime` clamped to 15–120 s.
+   The rule is auto-cancelled on expiry; duplicate task IDs are ignored. The low-level
+   call is `mirror.a(domain, "0", "ALL", "TCP", srcMac, destIP, port)` — note the
+   protocol argument is `TCP` at this layer; the DNS parser itself reacts to packets
+   whose source **or** destination port is 53 (`i/r.java`).
+
+When all gates are open, a DNS parser extracts `isQuery`, message ID, **`qname`
+(queried domain name)** and resolver IP; results are kept in an in-memory map keyed
+by domain, **capped at 50 entries** ("there is more than 50 domains, ignore this one").
+Per-domain metrics include query/response timestamps, `dnsResponseDelay`,
+`dnsParseModel: IPV4` → `dnsWarningInfo` (`dpi/d/c/e.java` requires
+`dnsInfoEnable=="TRUE"`; thresholds arrive from platform config).
+
+**Runtime state on the audited device (2026-11-28)**: bundle 14 is OSGi `ACTIVE`,
+but the platform-pushed switch values live only in Java heap memory and are **not
+readable via read-only device access**; `bundle14/data/` contains only an empty
+`blacklist`. Therefore **whether DNS collection actually ran remains unverified**.
+No IPv4 capture socket is held by the Java process itself (IPv4 raw sockets belong to
+`cspd`), so socket inspection alone cannot prove or disprove capture — the native
+mirror service is invoked through OSGi service calls.
 
 **What this does NOT prove**: that a user's full browsing history is uploaded. The
 report field `serviceBasicInfo[].dnsInfo` is populated per a platform-configured
-service address (`r.a(domain)`); whether arbitrary cached domains leave the device
-depends on platform-pushed configuration and report trimming logic — **unverified**.
+service address (`r.a(domain)`) and only when that service's flag is set; whether
+arbitrary cached domains leave the device depends on platform-pushed configuration
+and report trimming logic — **unverified**.
 
 ```mermaid
 flowchart LR

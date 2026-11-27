@@ -65,6 +65,8 @@
 | [PRIVACY_CONTROLS.md](PRIVACY_CONTROLS.md) | 控制能力、对照矩阵、合规选项 |
 | [EVIDENCE.md](EVIDENCE.md) | 工件哈希、类名、脱敏代码摘录 |
 | [LIMITATIONS.md](LIMITATIONS.md) | 方法局限、未验证项、省份变体差异 |
+| [FINAL_REVIEW.zh-CN.md](FINAL_REVIEW.zh-CN.md) | 最终证据复核：OSGi 生命周期状态、DNS 三层门控、依赖裁定与表述修正 |
+| [REMEDIATION_RESULT.zh-CN.md](REMEDIATION_RESULT.zh-CN.md) | 隐私处理结果：逐组件只读结果、正式开关核查、五类判定（已关闭/已降低/未关闭/无需处理/未执行），已脱敏 |
 
 ## 固件组件图（静态，V2.3.0P1T10）
 

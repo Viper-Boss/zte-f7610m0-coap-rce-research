@@ -28,10 +28,12 @@
 - **CMCCDPI**（`HguDpi` 4.0.1，vendor ChinaMobile）是**省级管理的软探针**：向 JAR 内置的
   分省服务器表发起 `cmcc_softprobe` REST 上报（浙江 → `112.13.167.152:19081` + 两个备份），
   报告经 **AES 密钥协商加密**。采集设备信息、WAN 流量统计、**局域网终端清单
-  （MAC / IP / 型号 / 链路速率）**与拨测结果，并运行**对 UDP 53 端口下发镜像规则的 DNS
-  监测子系统**——解析查询域名（`qname`）并按域记录时延（缓存上限 50 个域名）。
-  ⚠️ **存在 DNS 采集代码 ≠ 已证明全量浏览历史上传**——上报范围由平台配置决定，
-  实际上传行为**尚未验证**。
+  （MAC / IP / 型号 / 链路速率）**与拨测结果，并具备 **DNS 监测子系统**——解析查询
+  域名（`qname`）并按域记录时延（缓存上限 50 个域名）。DNS 处理受**三层门控**：
+  默认关闭的总开关、平台按服务下发的 `dnsInfoEnable`、以及限时（15–120 秒、带目标
+  过滤）的平台 `MirrorConfig` 抓包任务。
+  ⚠️ **存在 DNS 采集代码 ≠ 已证明全量浏览历史上传**——上报范围由平台配置决定；
+  被审计设备上的开关值仅存于 Java 内存，实际采集与上传行为**尚未验证**。
 - **sharedata.provider**（cmiot）包含最重的采集代码——jpcap 抓包、`DNSParser`、
   **DHCP 指纹终端识别**——但出厂 `POSTONOFF = "off"` 且上传 URL 为空；非江苏省份的
   加载情况未验证。
@@ -107,6 +109,8 @@
 | 文档 | 内容 |
 |---|---|
 | [privacy-audit/README.zh-CN.md](privacy-audit/README.zh-CN.md) | **隐私与遥测专项审计总览（2026-11-28，双语）**——CMCCDPI / sharedata / AndLink / AppCore / MQTT / WuyouGateway / TR-069+OMCI / 数据流图 / 证据 / 局限性 |
+| [privacy-audit/FINAL_REVIEW.zh-CN.md](privacy-audit/FINAL_REVIEW.zh-CN.md) | **最终证据复核**——OSGi ACTIVE/INSTALLED 状态、DNS 三层门控模型、CMCCDPI/AppCore 依赖裁定、表述修正清单 |
+| [privacy-audit/REMEDIATION_RESULT.zh-CN.md](privacy-audit/REMEDIATION_RESULT.zh-CN.md) | **隐私处理结果（2026-11-28）**——逐组件只读结果：TR-069 已关闭；CMCCDPI/AndLink 云端无受支持本地开关；主路由与加密 DNS 按本人要求未执行 |
 | [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | 漏洞类型、根因、影响、脱敏证据 |
 | [docs/firmware-architecture.md](docs/firmware-architecture.md) | 封装：中兴头 → JFFS2 → FIT → gzip；熵值陷阱 |
 | [docs/partition-layout.md](docs/partition-layout.md) | 分区表、编程器全片映射 |

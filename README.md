@@ -32,11 +32,14 @@ A full evidence-based audit of the carrier data-collection layer is now availabl
   REST reporting (`cmcc_softprobe`) to per-province server tables baked into the JAR
   (Zhejiang → `112.13.167.152:19081` + backups), with **AES key-negotiation-encrypted**
   reports. It collects device info, WAN traffic statistics, **LAN terminal inventories
-  (MAC / IP / model / link rates)** and dial-test results, and runs a **DNS monitoring
-  subsystem that installs a UDP/53 mirror rule** and parses query names (`qname`) with
-  per-domain latency tracking (cache capped at 50 domains).
+  (MAC / IP / model / link rates)** and dial-test results, and has a **DNS monitoring
+  subsystem** that parses query names (`qname`) with per-domain latency tracking
+  (cache capped at 50 domains). DNS processing is **gated by three layers**: a master
+  switch (default off), platform-pushed per-service `dnsInfoEnable`, and time-bounded
+  platform `MirrorConfig` tasks (15–120 s, target-filtered).
   ⚠️ **DNS collection code ≠ proven full browsing-history upload** — report scope is
-  platform-configured; actual upload behavior **unverified**.
+  platform-configured; on the audited device the switch values live only in Java heap
+  and actual collection/upload **remains unverified**.
 - **sharedata.provider** (cmiot) contains the heaviest collection code — jpcap packet
   capture, `DNSParser`, **DHCP-fingerprint terminal identification** — but ships
   `POSTONOFF = "off"` with an empty upload URL; loading on non-Jiangsu provinces unverified.
@@ -121,6 +124,8 @@ They are **not** extrapolated to T11 or any other build.
 | Document | Content |
 |---|---|
 | [privacy-audit/README.md](privacy-audit/README.md) | **Privacy & telemetry audit hub (2026-11-28, bilingual)** — CMCCDPI / sharedata / AndLink / AppCore / MQTT / WuyouGateway / TR-069+OMCI / data-flow diagrams / evidence / limitations |
+| [privacy-audit/FINAL_REVIEW.md](privacy-audit/FINAL_REVIEW.md) | **Final evidence review** — OSGi ACTIVE-vs-INSTALLED state, 3-layer DNS gate model, CMCCDPI/AppCore dependency reconciliation, claim corrections |
+| [privacy-audit/REMEDIATION_RESULT.md](privacy-audit/REMEDIATION_RESULT.md) | **Remediation result (2026-11-28)** — read-only per-component outcome: TR-069 closed; CMCCDPI/AndLink cloud have no supported local switch; router & encrypted DNS not executed per owner's instruction |
 | [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | Vulnerability type, root cause, impact, redacted evidence |
 | [docs/firmware-architecture.md](docs/firmware-architecture.md) | Packaging: ZTE header → JFFS2 → FIT → gzip; entropy pitfalls |
 | [docs/partition-layout.md](docs/partition-layout.md) | Partition table, programmer-dump mapping |

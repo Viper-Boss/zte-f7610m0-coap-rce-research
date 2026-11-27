@@ -36,16 +36,33 @@ ZHJ → 112.13.167.152:19081（主）, 111.63.81.175:8080, 117.128.5.225:8080
 
 ## DNS 监测子系统
 
-**静态证实**（`dpi/i/d.java`、`dpi/i/r.java`、`dpi/i/q.java`）：
+**静态证实**（`dpi/i/d.java`、`dpi/i/r.java`、`dpi/i/q.java`、`dpi/i/b.java`、
+`dpi/d/c/c.java`、`dpi/d/c/e.java`）——DNS 处理受**三层独立门控**，不能描述为"常开全量抓取"：
 
-1. bundle 经原生流量镜像服务申请**镜像规则**：`b.a(string, "53", "ALL", "UDP", string2, "127.0.0.1", 50000)`——即镜像 **UDP 53 端口全量包**，而非针对某个配置主机。
-2. DNS 解析器从每个包提取：`isQuery`、报文 ID、**`qname`（查询域名）**、解析器 IP。
-3. 结果存入按域名为键的内存表，**上限 50 条**（"there is more than 50 domains, ignore this one"）。
-4. 按域指标：请求/响应时间戳、`dnsResponseDelay`、`dnsParseModel: IPV4` → `dnsWarningInfo`（阈值告警；`dnsWarningEnable`/`dnsWarningThreshold` 来自平台配置，`dpi/d/c.java`）。
+1. **总开关** `r.b`（`setDnsMonitor`），在 `r.java` 中默认 **false**。
+2. **平台下发 `serviceConfig[]`**（`dpi/d/c/e.java`）：仅当某 `serviceAddress` 的
+   `dnsInfoEnable == "TRUE"` 时，该服务的 DNS 监控才置位；未开任何标志的条目存为 `null`。
+   `serviceNumber == 0` 会清空全部状态。
+3. **限时镜像任务**（`MirrorConfig` 见 `dpi/d/c/c.java`，实现见 `dpi/i/b.java`）：平台
+   以 `taskID` 下发针对指定 `domain`/`srcMac`/`destIP`/`destPort` 的镜像规则，
+   `maxTime` 被限制在 15–120 秒，到期自动撤销，重复 taskID 被忽略。底层调用为
+   `mirror.a(domain, "0", "ALL", "TCP", srcMac, destIP, port)`（此层协议参数为 `TCP`）；
+   DNS 解析器本身只对源或目的端口为 53 的包做处理（`i/r.java`）。
+
+三层全开时，DNS 解析器提取 `isQuery`、报文 ID、**`qname`（查询域名）**、解析器 IP；
+结果存入按域名为键的内存表，**上限 50 条**（"there is more than 50 domains, ignore this one"）。
+按域指标包括请求/响应时间戳、`dnsResponseDelay`、`dnsParseModel: IPV4` → `dnsWarningInfo`
+（`dpi/d/c/e.java` 要求 `dnsInfoEnable=="TRUE"`；阈值来自平台配置）。
+
+**被审计设备的运行时状态（2026-11-28）**：bundle 14 处于 OSGi `ACTIVE`，但平台下发的
+开关值仅存在于 Java 堆内存中，**只读方式无法读取**；`bundle14/data/` 只有一个空的
+`blacklist`。因此 **DNS 采集是否实际发生尚未验证**。Java 进程本身不持有 IPv4 抓包
+socket（IPv4 raw socket 属于 `cspd`），所以仅凭 socket 检查既不能证实也不能否定抓包——
+原生镜像服务是通过 OSGi 服务调用触发的。
 
 **这不能证明**：用户完整浏览历史被上传。报告字段 `serviceBasicInfo[].dnsInfo` 按
-平台配置的服务地址填充（`r.a(domain)`）；任意缓存域名是否离开设备，取决于平台下发
-配置和上报裁剪逻辑——**尚未验证**。
+平台配置的服务地址填充（`r.a(domain)`），且仅在该服务标志置位时填充；任意缓存域名
+是否离开设备，取决于平台下发配置和上报裁剪逻辑——**尚未验证**。
 
 ```mermaid
 flowchart LR

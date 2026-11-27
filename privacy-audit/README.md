@@ -72,6 +72,8 @@ Part of the [F7610M0 CoAP research repository](../README.md).
 | [PRIVACY_CONTROLS.md](PRIVACY_CONTROLS.md) | Control capabilities, comparison matrix, compliant options |
 | [EVIDENCE.md](EVIDENCE.md) | Artifact hashes, class names, redacted code excerpts |
 | [LIMITATIONS.md](LIMITATIONS.md) | Method limits, unverified items, province variants |
+| [FINAL_REVIEW.md](FINAL_REVIEW.md) | Final evidence review: OSGi lifecycle states, 3-layer DNS gating, dependency reconciliation, claim corrections |
+| [REMEDIATION_RESULT.md](REMEDIATION_RESULT.md) | Remediation result: read-only per-component outcome, supported-switch search, classification (closed / reduced / not closed / n/a), redacted |
 
 ## Firmware component map (static, V2.3.0P1T10)
 
