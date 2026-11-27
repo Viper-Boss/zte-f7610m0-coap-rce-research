@@ -306,6 +306,9 @@ scripts/telnet_cmd.py        telnet command runner for post-exploitation recon
 scripts/fwscan.py            firmware signature / entropy / string scanner
 scripts/classscan.py         Java class constant-pool scanner
 evidence/                    redacted command-output snippets
+firmware/                    community firmware dumps + pre-extracted rootfs
+                             (Git LFS; see firmware/README.md — read-only
+                             analysis only, do NOT flash)
 ```
 
 `fwscan.py` and `classscan.py` are generic analysis tools and are safe to run
