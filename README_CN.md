@@ -20,6 +20,36 @@
    与安全启动机制。
 3. 对此前错误假设的修正，作为负面结果记录保留。
 
+## 🔍 新增：隐私与遥测专项审计（2026-11-28）
+
+基于证据的运营商数据采集层完整审计已发布于 **[`privacy-audit/`](privacy-audit/README.zh-CN.md)**
+（中英双语）。核心发现：
+
+- **CMCCDPI**（`HguDpi` 4.0.1，vendor ChinaMobile）是**省级管理的软探针**：向 JAR 内置的
+  分省服务器表发起 `cmcc_softprobe` REST 上报（浙江 → `112.13.167.152:19081` + 两个备份），
+  报告经 **AES 密钥协商加密**。采集设备信息、WAN 流量统计、**局域网终端清单
+  （MAC / IP / 型号 / 链路速率）**与拨测结果，并运行**对 UDP 53 端口下发镜像规则的 DNS
+  监测子系统**——解析查询域名（`qname`）并按域记录时延（缓存上限 50 个域名）。
+  ⚠️ **存在 DNS 采集代码 ≠ 已证明全量浏览历史上传**——上报范围由平台配置决定，
+  实际上传行为**尚未验证**。
+- **sharedata.provider**（cmiot）包含最重的采集代码——jpcap 抓包、`DNSParser`、
+  **DHCP 指纹终端识别**——但出厂 `POSTONOFF = "off"` 且上传 URL 为空；非江苏省份的
+  加载情况未验证。
+- **AndLink**：本地 HTTP/CoAP 智慧家庭命令面 + 云注册（`open.home.komect.com`）；
+  省级**日志上传是指令触发**的，非周期自动上传。
+- **AppCore**：插件宿主；插件版本上报包含**网关 MAC**。
+- **WuyouGateway**：远程设备管理执行器（限速、定时重启、重置）；无独立上传路径。
+- **TR-069 与 GPON OMCI 是相互独立的管理通道**——关闭 TR-069 不会关闭 OLT 侧的
+  OMCI 管理（OMCI 无任何用户侧开关）。
+- **OSGi 自愈能力**：bundle 删除后自动重建；`osgid` 看门狗在心跳失联时击杀并重启
+  Java（reason code 4 = 心跳连续 6 次失败；自 ARM32 反汇编解出）。
+- **未在任何遥测组件中发现用户侧隐私开关**——唯一控制面是平台侧服务端下发配置。
+
+全文统一证据分级：静态证实 / 运行时证实 / 推断 / 尚未验证。范围边界见
+[`privacy-audit/LIMITATIONS.zh-CN.md`](privacy-audit/LIMITATIONS.zh-CN.md)，合规讨论见
+[`privacy-audit/PRIVACY_CONTROLS.zh-CN.md`](privacy-audit/PRIVACY_CONTROLS.zh-CN.md)。
+不含设备标识、凭证、固件二进制或漏洞利用材料。
+
 ## 厂商固件分发声明 —— 重要
 
 **本仓库不分发**厂商原始固件、第三方设备 Flash 镜像、设备认证信息或完整专有文件
@@ -76,6 +106,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [privacy-audit/README.zh-CN.md](privacy-audit/README.zh-CN.md) | **隐私与遥测专项审计总览（2026-11-28，双语）**——CMCCDPI / sharedata / AndLink / AppCore / MQTT / WuyouGateway / TR-069+OMCI / 数据流图 / 证据 / 局限性 |
 | [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | 漏洞类型、根因、影响、脱敏证据 |
 | [docs/firmware-architecture.md](docs/firmware-architecture.md) | 封装：中兴头 → JFFS2 → FIT → gzip；熵值陷阱 |
 | [docs/partition-layout.md](docs/partition-layout.md) | 分区表、编程器全片映射 |

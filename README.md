@@ -23,6 +23,42 @@ tools and redacted evidence** for:
    JFFS2/FIT/gzip packaging of the kernel, boot chain and secure-boot mechanisms.
 3. Corrections to earlier incorrect assumptions, kept as a documented negative-result trail.
 
+## 🔍 NEW: Privacy & Telemetry Audit (2026-11-28)
+
+A full evidence-based audit of the carrier data-collection layer is now available in
+**[`privacy-audit/`](privacy-audit/README.md)** (bilingual EN/zh-CN). Headline findings:
+
+- **CMCCDPI** (`HguDpi` 4.0.1, vendor ChinaMobile) is a **province-managed soft probe**:
+  REST reporting (`cmcc_softprobe`) to per-province server tables baked into the JAR
+  (Zhejiang → `112.13.167.152:19081` + backups), with **AES key-negotiation-encrypted**
+  reports. It collects device info, WAN traffic statistics, **LAN terminal inventories
+  (MAC / IP / model / link rates)** and dial-test results, and runs a **DNS monitoring
+  subsystem that installs a UDP/53 mirror rule** and parses query names (`qname`) with
+  per-domain latency tracking (cache capped at 50 domains).
+  ⚠️ **DNS collection code ≠ proven full browsing-history upload** — report scope is
+  platform-configured; actual upload behavior **unverified**.
+- **sharedata.provider** (cmiot) contains the heaviest collection code — jpcap packet
+  capture, `DNSParser`, **DHCP-fingerprint terminal identification** — but ships
+  `POSTONOFF = "off"` with an empty upload URL; loading on non-Jiangsu provinces unverified.
+- **AndLink**: local HTTP/CoAP smart-home command plane + cloud registration
+  (`open.home.komect.com`); provincial **log upload is command-triggered**, not periodic.
+- **AppCore**: plugin host; plugin-version reports include the **gateway MAC**.
+- **WuyouGateway**: remote device-management executor (speed limits, scheduled reboot,
+  reset); no independent upload path.
+- **TR-069 and GPON OMCI are independent management channels** — disabling TR-069 does
+  not close OLT-side OMCI management (no user switch exists for OMCI at all).
+- **OSGi resilience**: bundles are self-healing (re-provisioned after deletion); the
+  `osgid` watchdog kills-and-restarts Java on heartbeat loss (reason code 4 = 6
+  consecutive heartbeat failures; decoded from ARM32 disassembly).
+- **No user-facing privacy switch was found for any telemetry component** — the only
+  control plane is platform-side, server-pushed configuration.
+
+Evidence classification throughout: static-confirmed / runtime-confirmed / inference /
+unverified. See [`privacy-audit/LIMITATIONS.md`](privacy-audit/LIMITATIONS.md) for
+scope limits, and [`privacy-audit/PRIVACY_CONTROLS.md`](privacy-audit/PRIVACY_CONTROLS.md)
+for the compliance discussion. No device identifiers, credentials, firmware binaries,
+or exploit material are included.
+
 ## Vendor firmware distribution — IMPORTANT
 
 **This repository does NOT distribute** vendor original firmware, third-party flash images,
@@ -84,6 +120,7 @@ They are **not** extrapolated to T11 or any other build.
 
 | Document | Content |
 |---|---|
+| [privacy-audit/README.md](privacy-audit/README.md) | **Privacy & telemetry audit hub (2026-11-28, bilingual)** — CMCCDPI / sharedata / AndLink / AppCore / MQTT / WuyouGateway / TR-069+OMCI / data-flow diagrams / evidence / limitations |
 | [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | Vulnerability type, root cause, impact, redacted evidence |
 | [docs/firmware-architecture.md](docs/firmware-architecture.md) | Packaging: ZTE header → JFFS2 → FIT → gzip; entropy pitfalls |
 | [docs/partition-layout.md](docs/partition-layout.md) | Partition table, programmer-dump mapping |

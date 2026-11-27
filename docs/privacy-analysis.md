@@ -1,5 +1,9 @@
 # Privacy Analysis — Carrier Remote Management & Monitoring (redacted)
 
+> **Update (2026-11-28)**: a full evidence-based privacy & telemetry audit is now in
+> **[`privacy-audit/`](../privacy-audit/README.md)** (bilingual). This page preserves the
+> earlier short-form observations; the audit supersedes them where they overlap.
+
 Observations from runtime analysis of the researcher's own device. All identifiers
 (serial numbers, MACs, public IPs, accounts, passwords, ACS hostnames) are redacted
 or replaced with placeholders.
