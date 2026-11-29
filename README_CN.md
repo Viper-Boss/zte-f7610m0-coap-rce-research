@@ -111,7 +111,8 @@
 | [privacy-audit/README.zh-CN.md](privacy-audit/README.zh-CN.md) | **隐私与遥测专项审计总览（2026-11-28，双语）**——CMCCDPI / sharedata / AndLink / AppCore / MQTT / WuyouGateway / TR-069+OMCI / 数据流图 / 证据 / 局限性 |
 | [privacy-audit/FINAL_REVIEW.zh-CN.md](privacy-audit/FINAL_REVIEW.zh-CN.md) | **最终证据复核**——OSGi ACTIVE/INSTALLED 状态、DNS 三层门控模型、CMCCDPI/AppCore 依赖裁定、表述修正清单 |
 | [privacy-audit/REMEDIATION_RESULT.zh-CN.md](privacy-audit/REMEDIATION_RESULT.zh-CN.md) | **隐私处理结果（2026-11-28）**——逐组件只读结果：TR-069 已关闭；CMCCDPI/AndLink 云端无受支持本地开关；主路由与加密 DNS 按本人要求未执行 |
-| [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | 漏洞类型、根因、影响、脱敏证据 |
+| [docs/vulnerability-analysis.zh-CN.md](docs/vulnerability-analysis.zh-CN.md) | **漏洞分析中文完整版**——漏洞类型、注入链、可复现利用步骤、脱敏利用代码（`coapcli.py` / `ont_audit.py`），仅供自有设备审计 |
+| [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | 漏洞类型、根因、影响、脱敏证据（英文；省略可操作细节） |
 | [docs/firmware-architecture.md](docs/firmware-architecture.md) | 封装：中兴头 → JFFS2 → FIT → gzip；熵值陷阱 |
 | [docs/partition-layout.md](docs/partition-layout.md) | 分区表、编程器全片映射 |
 | [docs/kernel-analysis.md](docs/kernel-analysis.md) | 内核版本、配置、CVE 适用性注意事项 |
@@ -126,6 +127,12 @@
 
 - `scripts/fwscan.py` — 固件签名/熵/字符串扫描器
 - `scripts/classscan.py` — Java class 常量池扫描器
+
+自有设备审计工具（对应漏洞文档中文完整版；**仅限自有/授权设备**；目标地址经 `ONT_HOST`
+传入，脚本内不含任何设备标识）：
+
+- `scripts/coapcli.py` — 极简 CoAP 客户端（仅标准库，GET/POST，支持 IPv4 + IPv6）
+- `scripts/ont_audit.py` — 只读审计封装：执行命令、导出配置表、或 `survey` 标准巡检
 
 ## 负责任使用声明
 

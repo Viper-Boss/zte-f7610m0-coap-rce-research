@@ -126,7 +126,8 @@ They are **not** extrapolated to T11 or any other build.
 | [privacy-audit/README.md](privacy-audit/README.md) | **Privacy & telemetry audit hub (2026-11-28, bilingual)** — CMCCDPI / sharedata / AndLink / AppCore / MQTT / WuyouGateway / TR-069+OMCI / data-flow diagrams / evidence / limitations |
 | [privacy-audit/FINAL_REVIEW.md](privacy-audit/FINAL_REVIEW.md) | **Final evidence review** — OSGi ACTIVE-vs-INSTALLED state, 3-layer DNS gate model, CMCCDPI/AppCore dependency reconciliation, claim corrections |
 | [privacy-audit/REMEDIATION_RESULT.md](privacy-audit/REMEDIATION_RESULT.md) | **Remediation result (2026-11-28)** — read-only per-component outcome: TR-069 closed; CMCCDPI/AndLink cloud have no supported local switch; router & encrypted DNS not executed per owner's instruction |
-| [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | Vulnerability type, root cause, impact, redacted evidence |
+| [docs/vulnerability-analysis.md](docs/vulnerability-analysis.md) | Vulnerability type, root cause, impact, redacted evidence (English; operational details omitted) |
+| [docs/vulnerability-analysis.zh-CN.md](docs/vulnerability-analysis.zh-CN.md) | **中文完整版**——漏洞类型、注入链、可复现利用步骤、脱敏利用代码（`coapcli.py` / `ont_audit.py`），仅供自有设备审计 |
 | [docs/firmware-architecture.md](docs/firmware-architecture.md) | Packaging: ZTE header → JFFS2 → FIT → gzip; entropy pitfalls |
 | [docs/partition-layout.md](docs/partition-layout.md) | Partition table, programmer-dump mapping |
 | [docs/kernel-analysis.md](docs/kernel-analysis.md) | Kernel version, config, CVE-applicability caveats |
@@ -141,6 +142,12 @@ Generic, read-only firmware analysis scripts (original work):
 
 - `scripts/fwscan.py` — firmware signature/entropy/string scanner
 - `scripts/classscan.py` — Java class constant-pool scanner
+
+Owner-audit utilities (Chinese edition of the vulnerability doc; **own/authorized devices only**;
+target is passed via `ONT_HOST`, no device identifiers embedded):
+
+- `scripts/coapcli.py` — minimal standard-library CoAP client (GET/POST, IPv4 + IPv6)
+- `scripts/ont_audit.py` — read-only audit wrapper: run a command, dump a config table, or `survey`
 
 ## Responsible-use statement
 
